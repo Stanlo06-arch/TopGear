@@ -1,0 +1,45 @@
+{
+  "name": "topgear-performance",
+  "version": "1.9.0",
+  "description": "Top Gear Performance Desktop App",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win"
+  },
+  "devDependencies": {
+    "electron": "^39.0.0",
+    "electron-builder": "^26.15.3"
+  },
+  "productName": "Top Gear Performance",
+  "author": "Top Gear Performance",
+  "build": {
+    "appId": "de.topgear.performance",
+    "productName": "Top Gear Performance",
+    "artifactName": "TopGear-Performance-Setup-${version}.${ext}",
+    "icon": "assets/topgear-rounded.ico",
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/topgear-rounded.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Top Gear Performance",
+      "uninstallDisplayName": "Top Gear Performance"
+    }
+  }
+}

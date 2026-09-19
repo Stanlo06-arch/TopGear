@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>TopGear Performance</title><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<section class="login-screen" id="loginScreen">
+  <div class="login-card">
+    <button class="login-close" id="loginCloseBtn" aria-label="Top Gear Performance schließen">×</button>
+    <div class="login-logo"><img src="assets/topgear-logo.png" alt="Top Gear Performance"></div>
+    <div class="section-kicker">SECURE ACCESS</div>
+    <h1>Willkommen zurück</h1>
+    <p>Bitte melde dich an, um TopGear Performance zu öffnen.</p>
+    <div class="auth-switch"><button class="auth-tab active" data-auth="login">Anmelden</button><button class="auth-tab" data-auth="register">Registrieren</button></div>
+    <form id="loginForm">
+      <label>Benutzername<input id="loginUser" autocomplete="username" placeholder="Benutzername" required></label>
+      <label>Passwort<input id="loginPass" type="password" autocomplete="current-password" placeholder="Passwort" required></label>
+      <button class="primary login-btn" type="submit">Anmelden</button>
+      <div class="login-hint">Zugangsdaten werden sicher über die TopGear API geprüft.</div>
+      <div class="login-error" id="loginError"></div>
+    </form>
+    <form id="registerForm" class="hidden-auth-form">
+      <label>Vollständiger Name<input id="regName" placeholder="Vor- und Nachname" required></label>
+      <label>Benutzername<input id="regUser" placeholder="Neuer Benutzername" required></label>
+      <label>Passwort<input id="regPass" type="password" placeholder="Mindestens 6 Zeichen" minlength="6" required></label>
+      <label>Passwort bestätigen<input id="regPass2" type="password" placeholder="Passwort wiederholen" minlength="6" required></label>
+      <button class="primary login-btn" type="submit">Konto registrieren</button>
+      <div class="login-error" id="registerError"></div>
+    </form>
+  </div>
+</section>
+<div class="app-shell" id="appShell">
+<aside class="sidebar">
+  <div class="brand-block"><div class="brand-glow"></div><img class="brand-logo" src="assets/topgear-logo.png" alt="Top Gear Performance"><div class="brand-wordmark"><span>TOP GEAR</span><strong>PERFORMANCE</strong></div><div class="brand-caption">PERFORMANCE MANAGEMENT</div></div>
+  <nav class="nav">
+    <button class="nav-item active" data-page="dashboard"><span class="side-icon">⌂</span><span>Dashboard</span></button>
+    <button class="nav-item" data-page="eingang"><span class="side-icon">♧</span><span>Eingang &amp; Hausordnung</span></button>
+    <button class="nav-item" data-page="ankuendigungen"><span class="side-icon">◈</span><span>Ankündigungen</span></button>
+    <button class="nav-item" data-page="termine"><span class="side-icon">▣</span><span>Termine</span></button>
+    <button class="nav-item" data-page="mitarbeiter"><span class="side-icon">♙</span><span>Mitarbeiter-Panel</span><b>›</b></button>
+    <button class="nav-item" data-page="mitglieder"><span class="side-icon">◉</span><span>Mitglieder</span></button>
+    <button class="nav-item" data-page="farben"><span class="side-icon">◌</span><span>Farbkatalog</span></button>
+    <button class="nav-item" data-page="kooperationen"><span class="side-icon">∞</span><span>Kooperationen</span></button>
+    <button class="nav-item" data-page="support"><span class="side-icon">▱</span><span>Support</span></button>
+    <button class="nav-item" data-page="discord"><span class="side-icon">◉</span><span>Discord</span></button>
+  </nav>
+  <div class="side-spacer"></div>
+  <div class="side-motto">„Performance<br>trifft Präzision.“<i></i></div>
+  <button class="nav-item settings-item" data-page="settings"><span class="side-icon">⚙</span><span>Einstellungen</span></button>
+  <div class="profile"><div class="avatar" id="sideUserAvatar">TG</div><div><strong id="sideUserName">Benutzer</strong><small id="sideUserRole">Mitglied</small></div><span>›</span></div>
+</aside>
+<main class="main">
+<header class="topbar">
+  <div class="top-brand top-brand-text"><div><strong>TopGear Performance</strong><small>More than a Garage · It's a Lifestyle.</small></div></div>
+  <div class="global-search-wrap"><div class="global-search"><span>⌕</span><input id="globalSearch" autocomplete="off" placeholder="Suchen ... Mitarbeiter, Aufträge, Termine, Farben, Ankündigungen"></div><div class="global-results" id="globalResults"></div></div>
+  <div class="top-right"><span class="online"><i></i> System Online</span><span class="pc-time" id="pcTime">--:--</span><button class="top-icon">♧<em>7</em></button><button class="top-profile" id="profileMenu"><div class="avatar small" id="topUserAvatar">TG</div><span><b id="topUserName">Benutzer</b><small id="topUserRole">Mitglied</small></span><i>⌄</i></button><span class="divider"></span><button class="window-btn" id="minimizeBtn">—</button><button class="window-btn" id="maximizeBtn">□</button><button class="window-btn close" id="closeBtn">×</button></div>
+</header>
+<section class="content" id="dashboardPage">
+  <section class="hero">
+    <img src="assets/topgear-hero-premium.png" class="hero-img" alt="Top Gear Performance">
+    <div class="hero-overlay"></div><div class="hero-scan"></div>
+    <div class="hero-copy"><span class="eyebrow">TOP GEAR PERFORMANCE · MANAGEMENT</span><h1>Willkommen zurück, <b id="heroUserName">Benutzer.</b></h1><p>Dein Betrieb. Dein Team. Deine Performance.</p><div class="hero-tags"><span><i></i> SYSTEM ONLINE</span><span>PALeto Bay</span><span id="heroLocalWeather">--:-- · --°C</span></div></div>
+    <div class="hero-brand"><div class="logo-orbit"></div><img src="assets/topgear-logo.png" alt="Logo"><span>GERMAN ENGINEERING · GLOBAL PASSION</span></div>
+  </section>
+  <section class="stats">
+    <article class="stat-card"><div class="stat-top"><span class="stat-icon green">♙</span><span class="pill green-pill">ONLINE</span></div><span class="stat-label">Mitarbeiter online</span><strong><span id="dashOnlineCount">0</span><small id="dashMemberTotal">/0</small></strong><div class="stat-foot"><span id="dashOnlinePercent">0% Auslastung</span><i><b id="dashOnlineBar" style="width:0%"></b></i></div></article>
+    <article class="stat-card"><div class="stat-top"><span class="stat-icon yellow">ϟ</span><span class="pill yellow-pill" id="dashActivityTrend">LIVE</span></div><span class="stat-label">Aktivität heute</span><strong id="dashActivityCount">0</strong><div class="stat-foot"><span id="dashActivityLabel">Aufträge heute</span><i><b id="dashActivityBar" style="width:0%"></b></i></div></article>
+    <article class="stat-card"><div class="stat-top"><span class="stat-icon blue">▣</span><span class="micro" id="dashNextAppointment">Nächster Termin</span></div><span class="stat-label">Termine heute</span><strong id="dashTodayAppointments">0</strong><div class="stat-foot"><span id="dashAppointmentFoot">Keine Termine</span><i><b id="dashAppointmentBar" style="width:0%"></b></i></div></article>
+    <article class="stat-card"><div class="stat-top"><span class="stat-icon red">♧</span><span class="pill red-pill" id="dashNoticePill">LIVE</span></div><span class="stat-label">Benachrichtigungen</span><strong id="dashNoticeCount">0</strong><div class="stat-foot"><span>Sanktionen &amp; Hausverbote</span><i><b id="dashNoticeBar" style="width:0%"></b></i></div></article>
+  </section>
+  <section class="main-grid">
+    <article class="panel chart-panel"><div class="panel-head"><div><div class="section-kicker">LIVE MONITORING</div><h2>Aktivität der Mitarbeiter</h2><p>Online-Mitarbeiter und Systemaktivitäten</p></div><div class="chart-tools"><span><i class="dot green-dot"></i>Heute</span><span><i class="dot gray-dot"></i>7-Tage Ø</span><button>Letzte 24 Stunden⌄</button></div></div><div class="chart"><svg viewBox="0 0 800 300" preserveAspectRatio="none"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8dff00" stop-opacity=".28"/><stop offset="1" stop-color="#8dff00" stop-opacity="0"/></linearGradient></defs><g class="grid"><path d="M0 40H800M0 105H800M0 170H800M0 235H800"/></g><path class="avg" d="M0 105 C45 120 60 170 100 175 S155 210 205 205 S250 225 300 215 S350 210 390 180 S435 130 475 150 S520 110 555 160 S605 195 650 140 S700 70 745 95 S780 70 800 85"/><path class="area" d="M0 65 C15 100 20 245 55 255 C90 265 120 252 155 260 C190 267 235 250 270 258 C310 266 345 255 380 258 C420 262 455 240 490 245 C520 250 545 205 570 220 C600 235 620 190 645 200 C675 210 690 150 715 160 C745 170 760 115 780 125 C792 130 796 120 800 130 L800 270 L0 270Z"/><path class="today" d="M0 65 C15 100 20 245 55 255 C90 265 120 252 155 260 C190 267 235 250 270 258 C310 266 345 255 380 258 C420 262 455 240 490 245 C520 250 545 205 570 220 C600 235 620 190 645 200 C675 210 690 150 715 160 C745 170 760 115 780 125 C792 130 796 120 800 130"/></svg><div class="y-axis"><span>12</span><span>9</span><span>6</span><span>3</span><span>0</span></div><div class="x-axis"><span>00:00</span><span>04:00</span><span>08:00</span><span>12:00</span><span>16:00</span><span>20:00</span><span>24:00</span></div></div></article>
+    <article class="panel employees"><div class="panel-head compact"><div><div class="section-kicker">TEAM STATUS</div><h2>Mitarbeiter</h2><p><i class="live-dot"></i> <span id="dashTeamOnlineText">0 online</span></p></div><button class="ghost-btn" id="showAll">Alle anzeigen</button></div><div class="employee-tools"><div class="mini-search">⌕<input id="employeeSearch" placeholder="Mitarbeiter suchen..."></div><select id="employeeFilter"><option value="all">Alle</option><option value="online">Online</option><option value="offline">Offline</option><option value="12">Geschäftsführung</option><option value="10">Werkstatt Leitung</option><option value="8">Meister</option><option value="5">Mechatroniker</option><option value="4">Lackierer</option></select></div><div class="employee-list" id="dashboardEmployeeList"></div></article>
+  </section>
+  <section class="bottom-grid">
+    <article class="panel list-panel"><div class="list-title"><div><div class="section-kicker">SYSTEM FEED</div><h2>Letzte Aktivitäten</h2></div><button id="dashboardActivityOpen">Alle anzeigen →</button></div><div id="dashboardActivityList"></div></article>
+    <article class="panel list-panel"><div class="list-title"><div><div class="section-kicker">SCHEDULE</div><h2>Nächste Termine</h2></div><button id="openCalendarFromDash">Kalender öffnen →</button></div><div id="dashboardAppointments"></div></article>
+    <article class="panel quick"><div class="list-title"><div><div class="section-kicker">SHORTCUTS</div><h2>Schnellzugriff</h2></div></div><div class="quick-grid"><button>▣<span>Neuer Termin</span></button><button>◈<span>Ankündigung</span></button><button>◉<span>Support öffnen</span></button><button>♙<span>Mitarbeiter</span></button><button>◌<span>Farbkatalog</span></button><button>∞<span>Kooperation</span></button><button>◉<span>Discord</span></button><button>⚙<span>Einstellungen</span></button></div></article>
+  </section>
+</section>
+<section class="employee-page" id="employeePage">
+  <div class="employee-hero-panel">
+    <div class="employee-hero-copy">
+      <div class="section-kicker">TEAM MANAGEMENT</div>
+      <h1>Mitarbeiter<span>-Panel</span></h1>
+      <p>Interne Aktionen und Mitarbeiterverwaltung – schnell, klar und hochwertig.</p>
+    </div>
+    <div class="employee-hero-art">
+      <div class="employee-car-glow"></div>
+      <img src="assets/topgear-hero-premium.png" alt="Top Gear Performance">
+      <div class="employee-quote">„Starke Teams schaffen große Ergebnisse.“<small>TOP GEAR PERFORMANCE</small></div>
+    </div>
+  </div>
+  <div class="employee-tabs">
+    <button class="employee-tab active" data-tab="xenon"><span class="tab-icon lightning">⚡</span><span><b>Xenon</b><small>Licht-Management</small></span></button>
+    <button class="employee-tab" data-tab="stance"><span class="tab-icon car">🚗</span><span><b>Stance</b><small>Fahrwerk-Management</small></span></button>
+    <button class="employee-tab" data-tab="urlaub"><span class="tab-icon palm">🌴</span><span><b>Urlaub</b><small>Urlaubsverwaltung</small></span></button>
+    <button class="employee-tab" data-tab="sanktion"><span class="tab-icon warning">⚠</span><span><b>Sanktion</b><small>Verwarnungen &amp; Strafen</small></span></button>
+    <button class="employee-tab" data-tab="hausverbot"><span class="tab-icon ban">🚫</span><span><b>Hausverbot</b><small>Zutrittsbeschränkung</small></span></button>
+    <button class="employee-tab" data-tab="orders"><span class="tab-icon orders">▣</span><span><b>Aufträge</b><small>Gespeicherte Vorgänge</small></span></button>
+  </div>
+
+  <div class="employee-workspace">
+    <div class="employee-tab-content active" id="tab-xenon">
+      <div class="workspace-head">
+        <div class="workspace-title"><span class="workspace-icon lightning">⚡</span><div><div class="section-kicker">LICHT-SYSTEM</div><h2>Xenon</h2><p>Verwalte Xenon-Aufträge und interne Licht-Systeme.</p></div></div>
+        <div class="workspace-visual"><img src="assets/topgear-hero-premium.png" alt="Xenon Preview"><span>PERFEKTE<br><b>AUSLEUCHTUNG.</b><br>JEDES MAL.</span></div>
+      </div>
+      <div class="modern-form-grid">
+        <label><span>Name des Mitarbeiters</span><div class="field"><i>♙</i><input placeholder="Name Nachname"></div></label>
+        <label><span>Kennzeichen / Kürzel</span><div class="field"><i>⌑</i><input placeholder="z. B. TG-001 oder Kürzel"></div></label>
+        <label><span>Farbe</span><div class="field"><i class="color-dot"></i><input placeholder="Farbe eingeben"></div></label>
+        <label class="full"><span>Bild (optional)</span><div class="dropzone"><input class="image-input" type="file" accept="image/*"><div class="dropzone-inner"><b>⇧</b><strong>Bild hierher ziehen oder auswählen</strong><small>PNG, JPG · max. 5 MB</small></div></div></label>
+        <label class="notes"><span>Notizen (optional)</span><div class="field textarea-field"><i>▤</i><textarea placeholder="Zusätzliche Informationen ..."></textarea></div></label>
+      </div>
+      <div class="workspace-actions"><button class="secondary-btn reset-action">↶ Zurücksetzen</button><button class="primary save-action" data-type="Xenon">▣ Xenon-Auftrag speichern</button></div>
+    </div>
+
+    <div class="employee-tab-content" id="tab-stance">
+      <div class="workspace-head"><div class="workspace-title"><span class="workspace-icon car">🚗</span><div><div class="section-kicker">FAHRWERK-SYSTEM</div><h2>Stance</h2><p>Verwalte Stance-Aufträge und Fahrwerksdaten.</p></div></div><div class="workspace-visual"><img src="assets/topgear-hero-premium.png" alt="Stance Preview"><span>PERFEKTE<br><b>HALTUNG.</b><br>JEDES MAL.</span></div></div>
+      <div class="modern-form-grid">
+        <label><span>Name des Mitarbeiters</span><div class="field"><i>♙</i><input placeholder="Name Nachname"></div></label>
+        <label><span>Kennzeichen / Kürzel</span><div class="field"><i>⌑</i><input placeholder="z. B. TG-001 oder Kürzel"></div></label>
+
+        <label class="full"><span>Bild (optional)</span><div class="dropzone"><input class="image-input" type="file" accept="image/*"><div class="dropzone-inner"><b>⇧</b><strong>Bild hierher ziehen oder auswählen</strong><small>PNG, JPG · max. 5 MB</small></div></div></label>
+        <label class="notes"><span>Notizen (optional)</span><div class="field textarea-field"><i>▤</i><textarea placeholder="Zusätzliche Informationen ..."></textarea></div></label>
+      </div>
+      <div class="workspace-actions"><button class="secondary-btn reset-action">↶ Zurücksetzen</button><button class="primary save-action" data-type="Stance">▣ Stance-Auftrag speichern</button></div>
+    </div>
+
+    <div class="employee-tab-content" id="tab-urlaub">
+      <div class="workspace-head"><div class="workspace-title"><span class="workspace-icon palm">🌴</span><div><div class="section-kicker">ABWESENHEIT</div><h2>Urlaub</h2><p>Plane und dokumentiere Abwesenheiten im Team.</p></div></div><div class="workspace-visual"><img src="assets/topgear-hero-premium.png" alt="Urlaub Preview"><span>TEAM<br><b>PAUSE.</b><br>NEUSTART.</span></div></div>
+      <div class="modern-form-grid">
+        <label><span>Name des Mitarbeiters</span><div class="field"><i>♙</i><input placeholder="Name Nachname"></div></label>
+        <label><span>Zeitraum</span><div class="field"><i>◷</i><input placeholder="z. B. 20.09. – 25.09."></div></label>
+        <label class="full notes"><span>Grund</span><div class="field textarea-field"><i>▤</i><textarea placeholder="Grund des Urlaubs"></textarea></div></label>
+      </div>
+      <div class="workspace-actions"><button class="secondary-btn reset-action">↶ Zurücksetzen</button><button class="primary save-action" data-type="Urlaub">▣ Urlaub eintragen</button></div>
+    </div>
+
+    <div class="employee-tab-content secure-tab" id="tab-sanktion">
+      <div class="workspace-head"><div class="workspace-title"><span class="workspace-icon warning">⚠</span><div><div class="section-kicker">DISCIPLINE</div><h2>Sanktion</h2><p>Interne Verwarnungen und Geldstrafen sauber dokumentieren.</p></div></div><div class="workspace-visual warning-visual"><img src="assets/topgear-hero-premium.png" alt="Sanktion Preview"><span>KLARHEIT<br><b>STATT CHAOS.</b></span></div></div>
+      <div class="modern-form-grid">
+        <label><span>Name des Mitarbeiters</span><div class="field"><i>♙</i><input placeholder="Name Nachname"></div></label>
+        <label><span>Geldstrafe</span><div class="field"><i>＄</i><input placeholder="z. B. 5.000 $"></div></label>
+        <label class="full notes"><span>Grund</span><div class="field textarea-field"><i>▤</i><textarea placeholder="Grund der Sanktion"></textarea></div></label>
+      </div>
+      <div class="workspace-actions"><button class="secondary-btn reset-action">↶ Zurücksetzen</button><button class="primary save-action restricted" data-type="Sanktion">▣ Sanktion speichern</button></div>
+    </div>
+
+    <div class="employee-tab-content secure-tab" id="tab-hausverbot">
+      <div class="workspace-head"><div class="workspace-title"><span class="workspace-icon ban">🚫</span><div><div class="section-kicker">ZUTRITT</div><h2>Hausverbot</h2><p>Zutrittsbeschränkungen nachvollziehbar verwalten und dokumentieren.</p></div></div><div class="workspace-visual ban-visual"><img src="assets/topgear-hero-premium.png" alt="Hausverbot Preview"><span>SICHER<br><b>UND KLAR.</b></span></div></div>
+      <div class="modern-form-grid">
+        <label><span>Name des Mitarbeiters</span><div class="field"><i>♙</i><input placeholder="Name Nachname"></div></label>
+        <label><span>Zeitraum</span><div class="field"><i>◷</i><input placeholder="z. B. 7 Tage oder 20.09. – 27.09."></div></label>
+        <label class="full notes"><span>Grund</span><div class="field textarea-field"><i>▤</i><textarea placeholder="Grund des Hausverbots"></textarea></div></label>
+      </div>
+      <div class="workspace-actions"><button class="secondary-btn reset-action">↶ Zurücksetzen</button><button class="primary save-action restricted" data-type="Hausverbot">▣ Hausverbot speichern</button></div>
+    </div>
+  </div>
+
+  <div class="employee-tab-content orders-tab-content" id="tab-orders">
+    <div class="orders-toolbar">
+      <div><div class="section-kicker">AUFTRAGSÜBERSICHT</div><h2>Aufträge</h2><p>Alle gespeicherten Vorgänge aus dem Mitarbeiter-Panel.</p></div>
+      <span class="orders-count" id="orderCount">0 Aufträge</span>
+    </div>
+    <div class="orders-list" id="ordersList"></div>
+  </div>
+
+  <div class="employee-bottom-cards">
+    <article><span class="bottom-icon">⚡</span><div><b>Schnell</b><small>In wenigen Sekunden</small></div></article>
+    <article><span class="bottom-icon">▥</span><div><b>Übersichtlich</b><small>Alle Daten an einem Ort</small></div></article>
+    <article><span class="bottom-icon">✓</span><div><b>Effizient</b><small>Optimiert für dein Team</small></div></article>
+    <article class="employee-bottom-brand"><span>TOPGEAR <b>PERFORMANCE</b></span></article>
+  </div>
+</section>
+<section class="management-page" id="announcementsPage">
+ <div class="page-banner management-banner"><div><div class="section-kicker">TEAM NEWS</div><h1>Ankündigungen</h1><p>Wichtige Informationen für das gesamte TopGear Performance Team.</p></div><button class="primary" id="newAnnouncementBtn">＋ Ankündigung</button></div>
+ <div class="management-layout">
+  <div class="management-list" id="announcementsList"></div>
+  <aside class="management-form-panel"><div class="section-kicker">NEUE MELDUNG</div><h2>Ankündigung erstellen</h2><label>Titel<input id="announcementTitle" placeholder="Titel der Ankündigung"></label><label>Inhalt<textarea id="announcementText" placeholder="Nachricht für das Team"></textarea></label><div class="management-actions"><button class="secondary-btn" id="announcementReset">Zurücksetzen</button><button class="primary" id="announcementSave">Veröffentlichen</button></div></aside>
+ </div>
+</section>
+<section class="management-page" id="appointmentsPage">
+ <div class="page-banner management-banner"><div><div class="section-kicker">SCHEDULE</div><h1>Termine</h1><p>Team-Termine, Übergaben und interne Veranstaltungen zentral verwalten.</p></div><button class="primary" id="newAppointmentBtn">＋ Termin</button></div>
+ <div class="management-layout">
+  <div class="management-list" id="appointmentsList"></div>
+  <aside class="management-form-panel"><div class="section-kicker">NEUER TERMIN</div><h2>Termin erstellen</h2><label>Titel<input id="appointmentTitle" placeholder="z. B. Fahrzeugübergabe"></label><label>Datum<input id="appointmentDate" type="date"></label><label>Uhrzeit<input id="appointmentTime" type="time"></label><label>Ort<input id="appointmentLocation" placeholder="Ort / Bereich"></label><label>Notiz<textarea id="appointmentNote" placeholder="Optionale Informationen"></textarea></label><div class="management-actions"><button class="secondary-btn" id="appointmentReset">Zurücksetzen</button><button class="primary" id="appointmentSave">Termin speichern</button></div></aside>
+ </div>
+</section>
+<section class="members-page" id="membersPage">
+ <div class="page-banner members-banner"><div><div class="section-kicker">TEAM DIRECTORY</div><h1>Mitglieder</h1><p>Alle registrierten TopGear Performance Mitglieder auf einen Blick.</p></div><div class="members-summary"><span id="memberCount">0 Mitglieder</span><span class="member-online" id="memberOnlineCount">0 online</span></div></div>
+ <div class="members-toolbar"><div class="member-search"><span>⌕</span><input id="memberSearch" placeholder="Mitglieder suchen..."></div><select id="memberRoleFilter"><option value="all">Alle Rollen</option><option value="Administrator">Administrator</option><option value="Mitglied">Mitglied</option></select></div>
+ <div class="members-grid" id="membersGrid"></div>
+</section>
+<div class="member-modal" id="memberModal"><div class="member-modal-card"><button class="member-modal-close" id="memberModalClose">×</button><div class="section-kicker">MITGLIED VERWALTEN</div><h2 id="memberModalTitle">Mitglied bearbeiten</h2><p id="memberModalSubtitle">Rang und Rolle festlegen.</p><div class="member-edit-grid"><label>Name<input id="editMemberName" placeholder="Name Nachname"></label><label>Benutzername<input id="editMemberUsername" disabled></label><label>Neues Passwort<input id="editMemberPassword" type="password" placeholder="Leer lassen = unverändert"></label><label>Rang<select id="editMemberRank"></select></label><label>Rolle<select id="editMemberRole"><option value="Mitglied">Mitglied</option><option value="Administrator">Administrator</option></select></label></div><div class="member-edit-actions"><button class="primary" id="saveMemberChanges">Änderungen speichern</button><button class="danger-btn" id="deleteMemberBtn">Nutzer löschen</button></div><div class="member-edit-note" id="memberEditNote"></div></div></div>
+<div id="toast" class="toast"></div><div id="imageModal" class="image-modal"><div class="image-modal-card"><button id="closeImageModal">×</button><img id="modalImage" alt="Auftragsbild"><div id="modalCaption"></div></div></div>
+<section class="catalog-page" id="catalogPage">
+  <div class="catalog-headerline">
+    <div>
+      <div class="section-kicker">TOP GEAR PERFORMANCE · COLOR DATABASE</div>
+      <h1>Farben Katalog</h1>
+      <p>Alle Farbkonfigurationen auf einen Blick.</p>
+    </div>
+    <div class="catalog-header-actions">
+      <span class="catalog-live"><i></i> LIVE</span>
+      <button class="catalog-add-btn" id="catalogAddBtn">＋ Farbe / Gruppe hinzufügen</button>
+    </div>
+  </div>
+
+  <div class="catalog-summary" id="catalogSummary">
+    <button class="summary-card active" data-family-filter="Gesamt"><strong id="countTotal">0</strong><span>GESAMT</span></button>
+    <button class="summary-card" data-family-filter="Familie"><strong id="countFamilie">0</strong><span>FAMILIEN</span></button>
+    <button class="summary-card" data-family-filter="Staatlich"><strong id="countStaatlich">0</strong><span>STAATLICH</span></button>
+    <button class="summary-card" data-family-filter="Unternehmen"><strong id="countUnternehmen">0</strong><span>UNTERNEHMEN</span></button>
+  </div>
+
+  <div class="catalog-toolbar exact-layout">
+    <div class="catalog-search"><span>⌕</span><input id="catalogSearch" placeholder="Suche nach Name oder Farbe..."></div>
+    <div class="catalog-checks">
+      <label><input type="checkbox" class="cat-check" data-cat="Familie" checked><span class="check-purple"></span> Familien</label>
+      <label><input type="checkbox" class="cat-check" data-cat="Staatlich" checked><span class="check-green"></span> Staatlich</label>
+      <label><input type="checkbox" class="cat-check" data-cat="Unternehmen" checked><span class="check-yellow"></span> Unternehmen</label>
+    </div>
+  </div>
+
+  <div class="catalog-card-grid" id="catalogCards"></div>
+
+
+</section>
+<div class="catalog-editor-modal" id="catalogEditorModal">
+  <div class="catalog-editor-card">
+    <button class="modal-close" id="catalogEditorClose">×</button>
+    <div class="section-kicker">CATALOG EDITOR</div>
+    <h2 id="catalogEditorTitle">Farbgruppe bearbeiten</h2>
+    <div class="catalog-edit-grid">
+      <label>Name<input id="catalogEditName" placeholder="Name der Familie / Organisation"></label>
+      <label>Kategorie<select id="catalogEditCategory"><option>Familie</option><option>Staatlich</option><option>Unternehmen</option></select></label>
+      <label>Primär<input id="catalogEditPrimary" placeholder="#000000"></label>
+      <label>Sekundär<input id="catalogEditSecondary" placeholder="#000000"></label>
+      <label>Perleffekt<input id="catalogEditPearl" placeholder="#FFFFFF oder Farbname"></label>
+      <label>Unterboden<input id="catalogEditUnderbody" placeholder="#00FF00"></label>
+      <label>Effekt<input id="catalogEditEffect" placeholder="z. B. Metallic"></label>
+      <label class="full">Weitere Infos<textarea id="catalogEditInfo" placeholder="Weitere Informationen..."></textarea></label>
+    </div>
+    <div class="catalog-editor-actions"><button class="ghost-btn" id="catalogEditorCancel">Abbrechen</button><button class="primary" id="catalogEditorSave">Speichern</button></div>
+  </div>
+</div>
+
+<section class="rules-page" id="eingangPage">
+  <div class="page-banner rules-banner">
+    <div><div class="section-kicker">TOP GEAR PERFORMANCE · DIENSTORDNUNG</div><h1>Eingang &amp; Hausordnung</h1><p>Verhalten, Pflichten und Rechte aller Mitarbeiter von Top Gear Performance.</p></div>
+    <div class="header-actions"><button class="ghost-btn content-edit-btn" id="editRulesBtn">Bearbeiten</button><div class="rules-badge"><span>🏁</span><div><b>DIENSTORDNUNG</b><small>Verbindliche Teamregeln</small></div></div></div>
+  </div>
+  <div class="rules-intro notice-card"><div class="notice-icon">⚠️</div><div><b>Wichtiger Hinweis</b><p>Diese Dienstordnung regelt das Verhalten sowie die Pflichten und Rechte aller Mitarbeiter von Top Gear Performance. Jeder Mitarbeiter ist verpflichtet, diese Dienstordnung zu kennen und einzuhalten. Verstöße können arbeitsrechtliche Konsequenzen nach sich ziehen.</p></div></div>
+  <div class="rules-grid">
+    <article class="rule-card"><div class="rule-card-head"><span>🏁</span><div><div class="section-kicker">01 · LEITBILD</div><h2>Unternehmensleitbild</h2></div></div><p>Top Gear Performance steht für:</p><ul><li>🔧 Hochwertigen Fahrzeugservice</li><li>🤝 Professionellen, freundlichen und respektvollen Umgang mit Kunden</li><li>📋 Saubere und transparente Arbeitsabläufe</li></ul><div class="rule-quote">Unser Ziel ist es, einer der führenden Tuning- und Performance-Betriebe in Los Santos zu sein. 🏎️💨</div></article>
+    <article class="rule-card"><div class="rule-card-head"><span>🧑‍🔧</span><div><div class="section-kicker">02 · HIERARCHIE</div><h2>Hierarchie &amp; Ränge</h2></div></div><div class="rank-list">
+      <div><b>12 – Inhaber / Geschäftsführer 👑</b><small>Gesamtverantwortung für den Betrieb · Trifft alle wichtigen Entscheidungen</small></div>
+      <div><b>11 – Betriebsleiter / Manager 📊</b><small>Leitung des Tagesgeschäfts · Ansprechpartner für Mitarbeiter</small></div>
+      <div><b>10 – Meistermechaniker 🛠️</b><small>Fachliche Aufsicht · Ausbildung neuer Mitarbeiter</small></div>
+      <div><b>9 – Mechaniker 🔧</b><small>Durchführung von Reparaturen und Tuning</small></div>
+      <div><b>1–7 – Azubi / Praktikant 📚</b><small>Unterstützung der Mechaniker · Lernen unter Aufsicht</small></div>
+    </div></article>
+    <article class="rule-card"><div class="rule-card-head"><span>⏰</span><div><div class="section-kicker">03 · ANWESENHEIT</div><h2>Dienstzeiten &amp; Anwesenheit</h2></div></div><ul><li>📡 Dienstbeginn: Einstempeln sowie GPS und Funk aktivieren</li><li>Dienstende: Ausstempeln sowie GPS und Funk deaktivieren</li><li>Längere Abwesenheiten sind vorab bei der Leitung zu melden</li><li>Während des Dienstes besteht Pflicht zur Erreichbarkeit über Funk, GPS oder Telefon</li></ul></article>
+    <article class="rule-card"><div class="rule-card-head"><span>👕</span><div><div class="section-kicker">04 · AUFTRETEN</div><h2>Dienstkleidung &amp; Auftreten</h2></div></div><ul><li>Während des Dienstes ist die vorgeschriebene Arbeitskleidung zu tragen</li><li>🚫 Masken, unrealistische Outfits sowie das Mitführen von Waffen sind im Dienst untersagt</li></ul></article>
+    <article class="rule-card"><div class="rule-card-head"><span>🤝</span><div><div class="section-kicker">05 · KUNDEN</div><h2>Verhalten gegenüber Kunden</h2></div></div><ul><li>Kunden sind stets respektvoll und freundlich zu behandeln</li><li>❌ Abzocke, Betrug oder unrealistisches Verhalten sind streng verboten</li><li>Beschwerden sind ruhig und professionell zu klären</li></ul></article>
+    <article class="rule-card"><div class="rule-card-head"><span>🔧</span><div><div class="section-kicker">06 · ARBEITSWEISE</div><h2>Arbeitsabläufe</h2></div></div><ul><li>Fahrzeuge dürfen nur mit Zustimmung des Kunden bearbeitet werden</li><li>Tuning und Reparaturen sind nachvollziehbar und transparent durchzuführen</li></ul></article>
+    <article class="rule-card handbook-card"><div class="rule-card-head"><span>📎</span><div><div class="section-kicker">07 · HANDBUCH</div><h2>Weitere Informationen</h2></div></div><p>Weitere Informationen und Abläufe sind im Handbuch zu finden.</p><a class="external-link-card" href="https://docs.google.com/document/d/1U77FA7cIyNeuDMlUH9W-oi1bo0xpeprtrXLdQLEmx2k/edit?tab=t.0" target="_blank" rel="noopener">📖 Handbuch öffnen <span>↗</span></a><small class="mention-line">@Top Gear Performance Mitarbeiter</small></article>
+  </div>
+</section>
+
+<section class="coop-page" id="kooperationenPage">
+  <div class="page-banner coop-banner"><div><div class="section-kicker">TOP GEAR PERFORMANCE · PARTNER</div><h1>Kooperationen</h1><p>Aktuelle Partnerschaften und die dazugehörigen Mitarbeitervorteile.</p></div><div class="header-actions"><button class="ghost-btn content-edit-btn" id="addCoopBtn">＋ Kooperation</button><div class="coop-badge">🤝 PARTNER NETWORK</div></div></div>
+  <div class="coop-grid" id="coopGrid"></div>
+</section>
+
+
+<section class="tools-page" id="supportPage">
+  <div class="page-banner"><div><div class="section-kicker">TOP GEAR PERFORMANCE · SUPPORT</div><h1>Support</h1><p>Fragen, Probleme und interne Support-Anfragen verwalten.</p></div><div class="tools-badge">🛟 SUPPORT CENTER</div></div>
+  <div class="tools-grid">
+    <article class="tools-card">
+      <div class="section-kicker">NEUE ANFRAGE</div>
+      <h2>Support-Anfrage erstellen</h2>
+      <label>Betreff<input id="supportSubject" placeholder="Worum geht es?"></label>
+      <label>Kategorie<select id="supportCategory"><option>Software</option><option>Login</option><option>Mitarbeiter</option><option>Discord</option><option>Sonstiges</option></select></label>
+      <label>Nachricht<textarea id="supportMessage" placeholder="Beschreibe dein Anliegen..."></textarea></label>
+      <div class="management-actions"><button class="secondary-btn" id="supportReset">Zurücksetzen</button><button class="primary" id="supportSave">Anfrage senden</button></div>
+      <div class="support-help"><b>Direkter Discord-Support</b><p>Öffne Discord für den direkten Kontakt mit eurem Support-Team.</p><button class="ghost-btn" id="supportDiscordBtn">Discord öffnen</button></div>
+    </article>
+    <article class="tools-card">
+      <div class="section-kicker">MEINE ANFRAGEN</div><h2>Support-Verlauf</h2>
+      <div id="supportList" class="support-list"></div>
+    </article>
+  </div>
+</section>
+
+<section class="tools-page" id="discordPage">
+  <div class="page-banner"><div><div class="section-kicker">TOP GEAR PERFORMANCE · DISCORD</div><h1>Discord</h1><p>Discord öffnen und die TopGear-Kommunikation erreichen.</p></div><div class="tools-badge">◉ DISCORD</div></div>
+  <div class="discord-hero-card">
+    <div class="discord-mark">TG</div>
+    <div><div class="section-kicker">VERBINDUNG</div><h2>Top Gear Performance × Discord</h2><p id="discordStatusText">Discord ist für den direkten Support und die Team-Kommunikation bereit.</p></div>
+    <div class="discord-actions"><button class="primary" id="discordOpenBtn">Discord öffnen</button><button class="ghost-btn" id="discordConnectBtn">Mit Discord verbinden</button></div>
+  </div>
+  <div class="tools-grid two">
+    <article class="tools-card"><div class="section-kicker">TEAM</div><h2>Discord</h2><p>Nutze Discord für Tickets, Ankündigungen, interne Kommunikation und den Mitarbeiterbereich.</p><div class="settings-row"><span>Discord App</span><b>Bereit</b></div></article>
+    <article class="tools-card"><div class="section-kicker">HINWEIS</div><h2>Account-Verbindung</h2><p>Für eine echte Discord-Konto-Verknüpfung wird eine Discord-OAuth2-Anwendung benötigt. Der Button führt dich zur Verbindung, sobald diese in der API eingerichtet ist.</p><div class="settings-row"><span>OAuth2</span><b id="discordOauthState">Noch einzurichten</b></div></article>
+  </div>
+</section>
+
+<section class="tools-page" id="settingsPage">
+  <div class="page-banner"><div><div class="section-kicker">TOP GEAR PERFORMANCE · SETTINGS</div><h1>Einstellungen</h1><p>Lokale App-Einstellungen und Verbindungsstatus.</p></div><div class="tools-badge">⚙ SETTINGS</div></div>
+  <div class="settings-grid">
+    <article class="tools-card"><div class="section-kicker">APP</div><h2>Allgemein</h2>
+      <label class="switch-row"><span>Systemzeit verwenden</span><input type="checkbox" id="settingUseTime" checked><i></i></label>
+      <label class="switch-row"><span>Benachrichtigungen</span><input type="checkbox" id="settingNotifications" checked><i></i></label>
+      <label class="switch-row"><span>Animationen</span><input type="checkbox" id="settingAnimations" checked><i></i></label>
+      <div class="settings-row"><span>App-Version</span><b id="appVersionLabel">TopGear V16</b></div>
+    </article>
+    <article class="tools-card"><div class="section-kicker">WETTER & STANDORT</div><h2>Lokales Wetter</h2><p>Die Uhrzeit wird direkt von deinem PC übernommen. Für die Temperatur kann der Browser deinen Standort abfragen.</p><div class="settings-actions"><button class="primary" id="weatherRefreshBtn">Standort/Wetter aktualisieren</button><button class="ghost-btn" id="weatherResetBtn">Standort zurücksetzen</button></div><div class="settings-row"><span>Temperatur</span><b id="settingsTemp">--°C</b></div></article>
+    <article class="tools-card"><div class="section-kicker">VERBINDUNG</div><h2>TopGear API</h2><div class="settings-row"><span>API</span><b id="apiSettingsStatus">Prüfe Verbindung …</b></div><button class="ghost-btn" id="apiTestBtn">Verbindung testen</button></article>
+    <article class="tools-card"><div class="section-kicker">KONTO</div><h2 id="settingsUserName">Benutzer</h2><p id="settingsUserMeta">Angemeldet</p><button class="danger-btn" id="settingsLogoutBtn">Abmelden</button></article>
+  </div>
+</section>
+
+<div class="editor-modal" id="rulesEditorModal">
+ <div class="editor-card wide"><button class="modal-close" id="rulesEditorClose">×</button><div class="section-kicker">DIENSTORDNUNG EDITOR</div><h2>Dienstordnung bearbeiten</h2><div class="editor-grid">
+  <label>Hinweis<textarea id="rulesEditIntro"></textarea></label><label>Unternehmensleitbild<textarea id="rulesEditLeitbild"></textarea></label><label>Hierarchie & Ränge<textarea id="rulesEditHierarchie"></textarea></label><label>Dienstzeiten & Anwesenheit<textarea id="rulesEditAnwesenheit"></textarea></label><label>Dienstkleidung & Auftreten<textarea id="rulesEditAuftreten"></textarea></label><label>Verhalten gegenüber Kunden<textarea id="rulesEditKunden"></textarea></label><label>Arbeitsabläufe<textarea id="rulesEditArbeitsweise"></textarea></label><label>Handbuch-Link<input id="rulesEditHandbook"></label>
+ </div><div class="editor-actions"><button class="ghost-btn" id="rulesEditorCancel">Abbrechen</button><button class="primary" id="rulesEditorSave">Speichern</button></div></div>
+</div>
+
+<div class="editor-modal" id="coopEditorModal">
+ <div class="editor-card"><button class="modal-close" id="coopEditorClose">×</button><div class="section-kicker">KOOPERATIONS EDITOR</div><h2 id="coopEditorTitle">Kooperation bearbeiten</h2><div class="editor-grid single"><label>Name<input id="coopEditName"></label><label>Beschreibung<textarea id="coopEditDescription"></textarea></label><label>Vorteil / Rabatt<input id="coopEditBenefit"></label><label>Wichtiger Hinweis<textarea id="coopEditWarning"></textarea></label><label>Gutschein / Zusatzinfo<textarea id="coopEditVoucher"></textarea></label><label>Bild-URL<input id="coopEditImage"></label></div><div class="editor-actions"><button class="ghost-btn" id="coopEditorCancel">Abbrechen</button><button class="primary" id="coopEditorSave">Speichern</button></div></div>
+</div>
+
+<section class="placeholder" id="otherPage"><div class="placeholder-mark">TG</div><div class="section-kicker">TOP GEAR PERFORMANCE</div><h1 id="pageTitle">Bereich</h1><p id="pageDescription">Dieser Bereich wird mit dem Backend verbunden.</p></section>
+<footer><span class="footer-version" id="footerAppVersion">TopGear Performance V16</span><i></i><span>System Online</span><span class="footer-host">Hosted by 𝐈𝐭𝐬𝐅𝐥𝐮♕</span><span class="footer-right">Built with Passion · TopGear Performance</span></footer>
+</main></div>
+<script src="app.js"></script>
+</body></html>

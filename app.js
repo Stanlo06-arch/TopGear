@@ -1,4 +1,4 @@
-const APP_BUILD_VERSION='V16';
+const APP_BUILD_VERSION='V18';
 async function syncVisibleAppVersion(){
   const footer=document.getElementById('footerAppVersion');
   const settings=document.getElementById('appVersionLabel');
@@ -25,7 +25,7 @@ const kooperationenPage=document.getElementById('kooperationenPage');
 const pageTitle=document.getElementById('pageTitle');
 const pageDescription=document.getElementById('pageDescription');
 const pages={mitglieder:['Mitglieder','Alle registrierten Mitglieder und ihre Rollen.'],eingang:['Eingang & Hausordnung','Informationen, Regeln und interne Hinweise.'],ankuendigungen:['Ankündigungen','Neue Informationen für das gesamte Team.'],termine:['Termine','Team-Termine und bevorstehende Veranstaltungen.'],farben:['Farbkatalog','Farben und Lackaufbauten.'],kooperationen:['Kooperationen','Partner und laufende Kooperationen.'],support:['Support','Support-Anfragen und Tickets.'],discord:['Discord','Discord-Verbindung und Bot-Funktionen.'],settings:['Einstellungen','App-, Konto- und Systemeinstellungen.']};
-function openPage(page){navItems.forEach(x=>x.classList.toggle('active',x.dataset.page===page));dashboard.style.display=page==='dashboard'?'block':'none';employeePage.classList.toggle('show',page==='mitarbeiter');membersPage.classList.toggle('show',page==='mitglieder');eingangPage.classList.toggle('show',page==='eingang');kooperationenPage.classList.toggle('show',page==='kooperationen');document.getElementById('catalogPage')?.classList.toggle('show',page==='farben');otherPage.classList.toggle('show',page!=='dashboard'&&page!=='mitarbeiter'&&page!=='mitglieder'&&page!=='farben'&&page!=='eingang'&&page!=='kooperationen');if(page==='mitglieder')renderMembers();if(page==='farben')renderCatalog();if(pages[page]){pageTitle.textContent=pages[page][0];pageDescription.textContent=pages[page][1]}}
+function openPage(page){navItems.forEach(x=>x.classList.toggle('active',x.dataset.page===page));dashboard.style.display=page==='dashboard'?'block':'none';employeePage.classList.toggle('show',page==='mitarbeiter');membersPage.classList.toggle('show',page==='mitglieder');eingangPage.classList.toggle('show',page==='eingang');kooperationenPage.classList.toggle('show',page==='kooperationen');document.getElementById('catalogPage')?.classList.toggle('show',page==='farben');otherPage.classList.toggle('show',page!=='dashboard'&&page!=='mitarbeiter'&&page!=='mitglieder'&&page!=='farben'&&page!=='eingang'&&page!=='kooperationen');if(page==='mitglieder')renderMembers();if(page==='farben'){renderCatalogCards();syncCatalogFromApi();}if(pages[page]){pageTitle.textContent=pages[page][0];pageDescription.textContent=pages[page][1]}}
 navItems.forEach(x=>x.addEventListener('click',()=>openPage(x.dataset.page)));
 document.getElementById('minimizeBtn').onclick=()=>window.electronAPI.minimize();document.getElementById('maximizeBtn').onclick=()=>window.electronAPI.maximize();document.getElementById('closeBtn').onclick=()=>window.electronAPI.close();
 syncVisibleAppVersion();document.getElementById('loginCloseBtn')?.addEventListener('click',()=>window.electronAPI.close());
@@ -349,7 +349,7 @@ const DEFAULT_CATALOG = [
   ['Unternehmen 02','Unternehmen','#234B75','#B0B7B8','Company Blue Pearl','#4C83FF','Metallic']
 ].map((x,i)=>({id:'cat-'+i,name:x[0],category:x[1],primary:x[2],secondary:x[3],pearl:x[4],underbody:x[5],effect:x[6],info:''}));
 let editingCatalogId=null;
-function getCatalog(){try{const raw=JSON.parse(localStorage.getItem('topgear_catalog_entries')||'null');return Array.isArray(raw)&&raw.length?raw:DEFAULT_CATALOG}catch{return DEFAULT_CATALOG}}
+function getCatalog(){try{const raw=JSON.parse(localStorage.getItem('topgear_catalog_entries')||'null');return Array.isArray(raw)?raw:DEFAULT_CATALOG}catch{return DEFAULT_CATALOG}}
 function setCatalog(v){localStorage.setItem('topgear_catalog_entries',JSON.stringify(v))}
 function catalogCanEdit(){const u=sessionStorage.getItem('topgear_user')||'admin';const m=getMembers().find(x=>x.username===u);return !!m&&(m.role==='Administrator'||Number(m.rank||0)>=3)}
 function renderCatalogCards(){
@@ -394,22 +394,39 @@ function openCatalogEditor(id){
 }
 function openNewCatalogEditor(){if(!catalogCanEdit()){showToast('Keine Berechtigung zum Bearbeiten.',false);return}editingCatalogId=null;document.getElementById('catalogEditorTitle').textContent='Neue Farbgruppe';document.querySelectorAll('#catalogEditorModal input,#catalogEditorModal textarea').forEach(e=>e.value='');document.getElementById('catalogEditCategory').value='Familie';document.getElementById('catalogEditorModal').classList.add('show')}
 function closeCatalogEditor(){document.getElementById('catalogEditorModal')?.classList.remove('show');editingCatalogId=null}
-function saveCatalogEdit(){
-  if(!catalogCanEdit())return; const name=document.getElementById('catalogEditName').value.trim(); if(!name){showToast('Bitte einen Namen eintragen.',false);return}
-  const data=getCatalog(); const payload={name,category:document.getElementById('catalogEditCategory').value,primary:document.getElementById('catalogEditPrimary').value.trim()||'-',secondary:document.getElementById('catalogEditSecondary').value.trim()||'-',pearl:document.getElementById('catalogEditPearl').value.trim()||'-',underbody:document.getElementById('catalogEditUnderbody').value.trim()||'-',effect:document.getElementById('catalogEditEffect').value.trim(),info:document.getElementById('catalogEditInfo').value.trim()};
-  if(editingCatalogId){const i=data.findIndex(x=>x.id===editingCatalogId);if(i>=0)data[i]={...data[i],...payload}}
-  else data.push({id:'cat-'+Date.now(),...payload});
-  setCatalog(data);closeCatalogEditor();renderCatalogCards();showToast('Farbgruppe gespeichert.');
+async function syncCatalogFromApi(){
+  try{
+    const d=await apiRequest('/api/catalog');
+    const remote=Array.isArray(d.catalog)?d.catalog:[];
+    if(remote.length>0){setCatalog(remote);renderCatalogCards();return}
+    if(d.initialized){setCatalog([]);renderCatalogCards();return}
+    const local=getCatalog();
+    if(Array.isArray(local)&&local.length){
+      const migrated=await apiRequest('/api/catalog/migrate',{method:'POST',body:JSON.stringify({entries:local})});
+      if(Array.isArray(migrated.catalog)){setCatalog(migrated.catalog);renderCatalogCards();showToast('Farbkatalog zentral synchronisiert.');}
+    }
+  }catch(err){console.warn('Katalog-Sync:',err)}
 }
-function deleteCatalogEntry(id){
+async function saveCatalogEdit(){
+  if(!catalogCanEdit())return;
+  const name=document.getElementById('catalogEditName').value.trim();
+  if(!name){showToast('Bitte einen Namen eintragen.',false);return}
+  const payload={name,category:document.getElementById('catalogEditCategory').value,primary:document.getElementById('catalogEditPrimary').value.trim()||'-',secondary:document.getElementById('catalogEditSecondary').value.trim()||'-',pearl:document.getElementById('catalogEditPearl').value.trim()||'-',underbody:document.getElementById('catalogEditUnderbody').value.trim()||'-',effect:document.getElementById('catalogEditEffect').value.trim(),info:document.getElementById('catalogEditInfo').value.trim()};
+  try{
+    if(editingCatalogId && /^\d+$/.test(String(editingCatalogId))) await apiRequest(`/api/catalog/${editingCatalogId}`,{method:'PATCH',body:JSON.stringify(payload)});
+    else await apiRequest('/api/catalog',{method:'POST',body:JSON.stringify(payload)});
+    closeCatalogEditor(); await syncCatalogFromApi(); showToast('Farbgruppe gespeichert.');
+  }catch(err){showToast(err.message||'Farbgruppe konnte nicht gespeichert werden.',false)}
+}
+async function deleteCatalogEntry(id){
   if(!catalogCanEdit()){showToast('Keine Berechtigung zum Löschen.',false);return}
-  const data=getCatalog();
-  const item=data.find(x=>x.id===id);
-  if(!item)return;
+  const item=getCatalog().find(x=>String(x.id)===String(id)); if(!item)return;
   if(!confirm(`Farbgruppe „${item.name}“ wirklich löschen?`))return;
-  setCatalog(data.filter(x=>x.id!==id));
-  renderCatalogCards();
-  showToast('Farbgruppe gelöscht.');
+  try{
+    if(/^\d+$/.test(String(id))) await apiRequest(`/api/catalog/${id}`,{method:'DELETE'});
+    else setCatalog(getCatalog().filter(x=>String(x.id)!==String(id)));
+    await syncCatalogFromApi(); renderCatalogCards(); showToast('Farbgruppe gelöscht.');
+  }catch(err){showToast(err.message||'Farbgruppe konnte nicht gelöscht werden.',false)}
 }
 document.querySelectorAll('.summary-card').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.summary-card').forEach(b=>b.classList.toggle('active',b===btn));renderCatalogCards()}));
 document.querySelectorAll('.cat-check').forEach(cb=>cb.addEventListener('change',()=>{const selected=document.querySelector('.summary-card.active')?.dataset.familyFilter||'Gesamt';if(selected!=='Gesamt'&& !cb.checked){document.querySelectorAll('.summary-card').forEach(b=>b.classList.toggle('active',b.dataset.familyFilter==='Gesamt'))}renderCatalogCards()}));
@@ -771,7 +788,7 @@ window.addEventListener('topgear-data-change',()=>{renderCoops();hydrateRulesUI(
 // Ensure current API user is present before members sync.
 function seedCurrentApiUser(){const u=getApiUser();if(!u)return;const m={id:String(u.id||'self'),name:u.display_name||u.name||u.username,username:u.username,role:u.software_role||u.role||'Mitglied',rank:Number(u.rank||1),online:true};const members=getStoredJson('topgear_members',[]);if(!members.some(x=>x.username===m.username))setMembers([m,...members.filter(x=>x.username!==m.username)]);}
 seedCurrentApiUser();
-if(getApiToken()){syncMembersFromApi();syncRulesFromApi();syncCoopsFromApi();syncSupportFromApi();}
+if(getApiToken()){syncMembersFromApi();syncRulesFromApi();syncCoopsFromApi();syncSupportFromApi();syncCatalogFromApi();}
 loadSettings();loadLocalWeather();renderSupport();updateUserUI();updatePcTime();
 
 // Update final openPage override with new pages
