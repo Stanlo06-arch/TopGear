@@ -1,4 +1,4 @@
-const APP_BUILD_VERSION='V18';
+const APP_BUILD_VERSION='V20';
 async function syncVisibleAppVersion(){
   const footer=document.getElementById('footerAppVersion');
   const settings=document.getElementById('appVersionLabel');
@@ -105,23 +105,8 @@ async function saveAction(button){
 
   if((type==='Xenon'||type==='Stance')&&image?.files?.[0]) extra.image=await fileToDataUrl(image.files[0]);
   const orders=getOrders();
-  const createdAt=new Date().toISOString();
-  orders.push({id:crypto.randomUUID(),type,name,detail,...extra,createdAt,createdBy:currentUser});
+  orders.push({id:crypto.randomUUID(),type,name,detail,...extra,createdAt:new Date().toISOString(),createdBy:currentUser});
   setOrders(orders);
-
-  // App -> API -> Discord Bridge
-  if(getApiToken()){
-    try{
-      const discordData={type,name,createdBy:currentDisplayName(),data:{...extra,detail}};
-      const bridge=await apiRequest('/api/discord/action',{
-        method:'POST',
-        body:JSON.stringify(discordData)
-      });
-      if(!bridge.ok) throw new Error('Discord-Vorgang konnte nicht bestätigt werden.');
-    }catch(err){
-      showToast(`${type} lokal gespeichert, aber Discord konnte nicht aktualisiert werden.`,false);
-    }
-  }
   textFields.forEach(f=>{if(f.type!=='file')f.value=''});
   if(image)image.value='';
   renderOrders();
@@ -213,9 +198,16 @@ async function apiLogout(){
   try{await fetch(`${API_BASE}/api/auth/logout`,{method:'POST',headers:{Authorization:`Bearer ${token}`}})}catch{}
 }
 
-async function apiHeartbeat(){
+// ===== TopGear V20 · Zentraler Online-Heartbeat =====
+// Die API setzt last_seen. Fällt der Heartbeat aus, wird der Benutzer
+// nach kurzer Zeit automatisch als offline behandelt.
+let topgearHeartbeatTimer=null;
+let topgearHeartbeatInFlight=false;
+
+async function sendTopGearHeartbeat(){
   const token=getApiToken();
-  if(!token)return false;
+  if(!token || topgearHeartbeatInFlight)return false;
+  topgearHeartbeatInFlight=true;
   try{
     const response=await fetch(`${API_BASE}/api/auth/heartbeat`,{
       method:'POST',
@@ -225,10 +217,30 @@ async function apiHeartbeat(){
     return true;
   }catch{
     return false;
+  }finally{
+    topgearHeartbeatInFlight=false;
   }
 }
 
+function stopTopGearHeartbeat(){
+  if(topgearHeartbeatTimer){
+    clearInterval(topgearHeartbeatTimer);
+    topgearHeartbeatTimer=null;
+  }
+  topgearHeartbeatInFlight=false;
+}
+
+function startTopGearHeartbeat(){
+  stopTopGearHeartbeat();
+  if(!getApiToken())return;
+  // Sofort aktualisieren und danach regelmäßig.
+  sendTopGearHeartbeat();
+  topgearHeartbeatTimer=setInterval(sendTopGearHeartbeat,30000);
+}
+
+
 async function logout(){
+  stopTopGearHeartbeat();
   await apiLogout();
   clearApiSession();
   appShell.classList.remove('authenticated');
@@ -263,11 +275,16 @@ loginForm.addEventListener('submit',async e=>{
     updateUserUI();
     loginError.textContent='';
     showApp();
+    startTopGearHeartbeat();
     syncMembersFromApi?.();
   }catch(err){
     loginError.textContent=err.message==='Failed to fetch'?'Keine Verbindung zur TopGear API.':(err.message||'Benutzername oder Passwort ist falsch.');
     loginError.classList.add('error');
   }
+});
+
+window.addEventListener('beforeunload',()=>{
+  stopTopGearHeartbeat();
 });
 
 registerForm.addEventListener('submit',async e=>{
@@ -292,6 +309,7 @@ registerForm.addEventListener('submit',async e=>{
     registerForm.reset();
     err.textContent='';
     showApp();
+    startTopGearHeartbeat();
     syncMembersFromApi?.();
   }catch(e){err.textContent=e.message==='Failed to fetch'?'Keine Verbindung zur TopGear API.':(e.message||'Registrierung fehlgeschlagen');}
 });
@@ -299,7 +317,7 @@ registerForm.addEventListener('submit',async e=>{
 document.getElementById('profileMenu')?.addEventListener('click',()=>{loadSettings();openPage('settings')});
 
 // Initial auth state
-if(getApiToken() && getApiUser()) showApp();
+if(getApiToken() && getApiUser()){ showApp(); startTopGearHeartbeat(); }
 else loginScreen.classList.add('show');
 renderOrders();
 const shortcutMap={'Mitarbeiter':'mitarbeiter','Farbkatalog':'farben','Kooperation':'kooperationen','Discord':'discord','Einstellungen':'settings','Support öffnen':'support','Ankündigung':'ankuendigungen','Neuer Termin':'termine'};
@@ -818,14 +836,7 @@ window.addEventListener('topgear-data-change',()=>{renderCoops();hydrateRulesUI(
 // Ensure current API user is present before members sync.
 function seedCurrentApiUser(){const u=getApiUser();if(!u)return;const m={id:String(u.id||'self'),name:u.display_name||u.name||u.username,username:u.username,role:u.software_role||u.role||'Mitglied',rank:Number(u.rank||1),online:true};const members=getStoredJson('topgear_members',[]);if(!members.some(x=>x.username===m.username))setMembers([m,...members.filter(x=>x.username!==m.username)]);}
 seedCurrentApiUser();
-if(getApiToken()){
-  apiHeartbeat();
-  syncMembersFromApi();syncRulesFromApi();syncCoopsFromApi();syncSupportFromApi();syncCatalogFromApi();
-  setInterval(()=>{
-    apiHeartbeat();
-    syncMembersFromApi();
-  },30000);
-}
+if(getApiToken()){syncMembersFromApi();syncRulesFromApi();syncCoopsFromApi();syncSupportFromApi();syncCatalogFromApi();}
 loadSettings();loadLocalWeather();renderSupport();updateUserUI();updatePcTime();
 
 // Update final openPage override with new pages
@@ -971,17 +982,6 @@ refreshDashboardAll();
       const path=editingAnnouncementId?`/api/events/announcements/${editingAnnouncementId}`:'/api/events/announcements';
       const method=editingAnnouncementId?'PATCH':'POST';
       await apiRequest(path,{method,body:JSON.stringify({title,content:text})});
-      try{
-        await apiRequest('/api/discord/action',{
-          method:'POST',
-          body:JSON.stringify({
-            type:'Ankündigung',
-            name:title,
-            createdBy:currentDisplayName(),
-            data:{inhalt:text}
-          })
-        });
-      }catch{}
       editingAnnouncementId=null;
       document.getElementById('announcementTitle').value='';document.getElementById('announcementText').value='';
       const save=document.getElementById('announcementSave');if(save)save.textContent='Veröffentlichen';
@@ -1077,22 +1077,6 @@ refreshDashboardAll();
     if(password && password.length<6){showToast('Passwort muss mindestens 6 Zeichen haben.',false);return}
     try{
       const d=await apiRequest(`/api/members/${encodeURIComponent(target.id)}`,{method:'PATCH',body:JSON.stringify({name,rank,role,password})});
-      try{
-        const actionType=rank>Number(target.rank||0)?'Beförderung':'Einstellung';
-        await apiRequest('/api/discord/action',{
-          method:'POST',
-          body:JSON.stringify({
-            type:actionType,
-            name,
-            createdBy:currentDisplayName(),
-            data:{
-              alterRang:Number(target.rank||0),
-              neuerRang:rank,
-              rolle:role
-            }
-          })
-        });
-      }catch{}
       closeMemberModal(); await syncMembersFromApi(); updateUserUI(); showToast('Mitglied aktualisiert.');
       if(String(target.id)===String(getApiUser()?.id)) refreshDashboardAll();
     }catch(err){showToast(err.message||'Mitglied konnte nicht aktualisiert werden.',false)}
@@ -1105,21 +1089,7 @@ refreshDashboardAll();
     if(target.username===actor?.username){showToast('Du kannst dich nicht selbst löschen.',false);return}
     if(actor?.role!=='Administrator' && Number(target.rank)>=Number(actor?.rank||0)){showToast('Dieses Mitglied ist durch deinen Rang geschützt.',false);return}
     if(!confirm(`Mitglied „${target.name}“ wirklich löschen?`))return;
-    try{
-      await apiRequest(`/api/members/${encodeURIComponent(target.id)}`,{method:'DELETE'});
-      try{
-        await apiRequest('/api/discord/action',{
-          method:'POST',
-          body:JSON.stringify({
-            type:'Kündigung',
-            name:target.name,
-            createdBy:currentDisplayName(),
-            data:{rang:Number(target.rank||0),username:target.username}
-          })
-        });
-      }catch{}
-      closeMemberModal();await syncMembersFromApi();renderMembers();refreshDashboardAll();showToast('Mitglied gelöscht.')
-    }catch(err){showToast(err.message||'Mitglied konnte nicht gelöscht werden.',false)}
+    try{await apiRequest(`/api/members/${encodeURIComponent(target.id)}`,{method:'DELETE'});closeMemberModal();await syncMembersFromApi();renderMembers();refreshDashboardAll();showToast('Mitglied gelöscht.')}catch(err){showToast(err.message||'Mitglied konnte nicht gelöscht werden.',false)}
   };
   replaceButton('saveMemberChanges',()=>saveMemberChanges());
   replaceButton('deleteMemberBtn',()=>editingMemberId&&deleteMember(editingMemberId));
