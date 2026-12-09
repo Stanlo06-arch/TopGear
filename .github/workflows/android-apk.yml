@@ -1,1 +1,183 @@
 
+name: Build TopGear Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - android-app
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Capacitor
+        run: npm install --no-save @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+
+      - name: Prepare Android app
+        run: |
+          mkdir -p www
+          cp index.html app.js style.css www/
+          cp -R assets www/assets
+
+          sed -i 's#https://topgear-api-new-production.up.railway.app#https://77.216.149.46#g' www/app.js
+
+          cat > www/mobile-bridge.js <<'EOF'
+          window.electronAPI = {
+            openExternal: (url) => window.open(url, '_system'),
+            minimize: () => {},
+            maximize: () => {},
+            close: () => {},
+            getAppVersion: async () => 'Android'
+          };
+          EOF
+
+          cat > www/mobile.css <<'EOF'
+          * { -webkit-tap-highlight-color: transparent; }
+          html, body {
+            min-height: 100%;
+            height: auto;
+            overflow-x: hidden;
+            overflow-y: auto;
+          }
+          body { overscroll-behavior-y: contain; }
+          .app-shell {
+            min-height: 100dvh;
+            height: auto;
+            width: 100%;
+            display: block;
+          }
+          .sidebar {
+            width: 100%;
+            min-width: 0;
+            height: auto;
+            position: relative;
+            padding: 8px;
+          }
+          .brand-block {
+            height: auto;
+            min-height: 72px;
+          }
+          .nav {
+            display: flex;
+            overflow-x: auto;
+            gap: 6px;
+          }
+          .nav-item {
+            flex: 0 0 auto;
+            white-space: nowrap;
+          }
+          .main {
+            width: 100%;
+            min-width: 0;
+            min-height: 80vh;
+            height: auto;
+          }
+          .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            flex-wrap: wrap;
+            height: auto;
+          }
+          .top-brand-text { display: none; }
+          .global-search-wrap {
+            flex: 1 1 100%;
+            min-width: 0;
+            order: 3;
+          }
+          .online, .pc-time, .top-icon {
+            display: none !important;
+          }
+          .login-screen {
+            min-height: 100dvh;
+            height: auto;
+            padding: 18px;
+            overflow-y: auto;
+          }
+          .login-card {
+            width: 100%;
+            max-width: 460px;
+          }
+          .login-close, .window-controls {
+            display: none !important;
+          }
+          footer {
+            position: relative;
+            flex-wrap: wrap;
+            height: auto;
+            padding: 12px;
+          }
+          @media (max-width: 600px) {
+            .employee-grid, .stats-grid,
+            .catalog-grid, .coop-grid {
+              grid-template-columns: 1fr !important;
+            }
+            .editor-card {
+              width: 100%;
+              max-width: 100%;
+              max-height: 90dvh;
+              overflow-y: auto;
+            }
+          }
+          EOF
+
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("www/index.html")
+          s = p.read_text()
+          s = s.replace(
+              '<link rel="stylesheet" href="style.css">',
+              '<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="mobile.css">'
+          )
+          s = s.replace(
+              '<script src="app.js"></script>',
+              '<script src="mobile-bridge.js"></script><script src="app.js"></script>'
+          )
+          p.write_text(s)
+          PY
+
+          cat > capacitor.config.json <<'EOF'
+          {
+            "appId": "de.topgear.performance",
+            "appName": "Top Gear Performance",
+            "webDir": "www"
+          }
+          EOF
+
+      - name: Generate Android project
+        run: |
+          npx cap add android
+          npx cap sync android
+
+      - name: Build APK
+        run: |
+          cd android
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: TopGear-Android-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
