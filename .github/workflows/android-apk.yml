@@ -29,22 +29,34 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      
       - name: Setup Android SDK
         shell: bash
         run: |
           SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | head -n 1)
-          echo "SDK Manager: $SDKMANAGER"
-          yes | "$SDKMANAGER" --licenses
-          "$SDKMANAGER" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
+          if [ -z "$SDKMANAGER" ]; then
+            echo "SDK Manager wurde nicht gefunden."
+            exit 1
+          fi
+
+          echo "SDK Manager gefunden: $SDKMANAGER"
+
+          yes | "$SDKMANAGER" --licenses || true
+
+          "$SDKMANAGER" --install \
+            "platform-tools" \
+            "platforms;android-35" \
+            "build-tools;35.0.0"
 
       - name: Install Capacitor
-        run: npm install --no-save @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+        run: |
+          npm install --no-save @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
 
       - name: Prepare Android app
+        shell: bash
         run: |
           mkdir -p www
+
           cp index.html app.js style.css www/
           cp -R assets www/assets
 
@@ -61,20 +73,28 @@ jobs:
           EOF
 
           cat > www/mobile.css <<'EOF'
-          * { -webkit-tap-highlight-color: transparent; }
+          * {
+            -webkit-tap-highlight-color: transparent;
+          }
+
           html, body {
             min-height: 100%;
             height: auto;
             overflow-x: hidden;
             overflow-y: auto;
           }
-          body { overscroll-behavior-y: contain; }
+
+          body {
+            overscroll-behavior-y: contain;
+          }
+
           .app-shell {
             min-height: 100dvh;
             height: auto;
             width: 100%;
             display: block;
           }
+
           .sidebar {
             width: 100%;
             min-width: 0;
@@ -82,25 +102,30 @@ jobs:
             position: relative;
             padding: 8px;
           }
+
           .brand-block {
             height: auto;
             min-height: 72px;
           }
+
           .nav {
             display: flex;
             overflow-x: auto;
             gap: 6px;
           }
+
           .nav-item {
             flex: 0 0 auto;
             white-space: nowrap;
           }
+
           .main {
             width: 100%;
             min-width: 0;
             min-height: 80vh;
             height: auto;
           }
+
           .topbar {
             position: sticky;
             top: 0;
@@ -108,39 +133,52 @@ jobs:
             flex-wrap: wrap;
             height: auto;
           }
-          .top-brand-text { display: none; }
+
+          .top-brand-text {
+            display: none;
+          }
+
           .global-search-wrap {
             flex: 1 1 100%;
             min-width: 0;
             order: 3;
           }
+
           .online, .pc-time, .top-icon {
             display: none !important;
           }
+
           .login-screen {
             min-height: 100dvh;
             height: auto;
             padding: 18px;
             overflow-y: auto;
           }
+
           .login-card {
             width: 100%;
             max-width: 460px;
           }
+
           .login-close, .window-controls {
             display: none !important;
           }
+
           footer {
             position: relative;
             flex-wrap: wrap;
             height: auto;
             padding: 12px;
           }
+
           @media (max-width: 600px) {
-            .employee-grid, .stats-grid,
-            .catalog-grid, .coop-grid {
+            .employee-grid,
+            .stats-grid,
+            .catalog-grid,
+            .coop-grid {
               grid-template-columns: 1fr !important;
             }
+
             .editor-card {
               width: 100%;
               max-width: 100%;
@@ -152,16 +190,20 @@ jobs:
 
           python3 - <<'PY'
           from pathlib import Path
+
           p = Path("www/index.html")
           s = p.read_text()
+
           s = s.replace(
               '<link rel="stylesheet" href="style.css">',
               '<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="mobile.css">'
           )
+
           s = s.replace(
               '<script src="app.js"></script>',
               '<script src="mobile-bridge.js"></script><script src="app.js"></script>'
           )
+
           p.write_text(s)
           PY
 
@@ -181,6 +223,7 @@ jobs:
       - name: Build APK
         run: |
           cd android
+          chmod +x gradlew
           ./gradlew assembleDebug
 
       - name: Upload APK
@@ -188,3 +231,5 @@ jobs:
         with:
           name: TopGear-Android-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
