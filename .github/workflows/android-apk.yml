@@ -33,11 +33,14 @@ jobs:
         shell: bash
         run: |
           SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | head -n 1)
+
           if [ -z "$SDKMANAGER" ]; then
             echo "SDK Manager wurde nicht gefunden."
             exit 1
           fi
+
           yes | "$SDKMANAGER" --licenses || true
+
           "$SDKMANAGER" --install \
             "platform-tools" \
             "platforms;android-35" \
@@ -51,6 +54,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p www
+
           cp index.html app.js style.css www/
           cp -R assets www/assets
 
@@ -63,180 +67,15 @@ jobs:
 
           html, body {
             width: 100%;
+            height: 100%;
             min-height: 100%;
-            height: auto;
-            overflow-x: hidden;
-            overflow-y: auto;
+            margin: 0;
+            overflow: hidden !important;
+            overflow-x: hidden !important;
           }
 
           body {
             overscroll-behavior-y: contain;
-          }
-
-          .app-shell {
-            display: flex;
-            flex-direction: column;
-            width: 100%;
-            min-height: 100dvh;
-            height: auto;
-          }
-
-          .sidebar {
-            position: relative;
-            width: 100%;
-            min-width: 0;
-            height: auto;
-            padding: 8px;
-          }
-
-          .brand-block {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            height: auto;
-            min-height: 64px;
-          }
-
-          .brand-logo {
-            width: 54px !important;
-            height: 54px !important;
-            min-width: 54px !important;
-            max-width: 54px !important;
-            object-fit: contain;
-            border-radius: 12px !important;
-          }
-
-          .brand-caption,
-          .side-motto,
-          .profile > div:not(.avatar),
-          .profile > span {
-            display: block !important;
-          }
-
-          .nav {
-            display: flex;
-            flex-direction: row;
-            gap: 6px;
-            width: 100%;
-            overflow-x: auto;
-            overflow-y: hidden;
-            padding: 6px 0;
-          }
-
-          .nav-item {
-            display: flex;
-            flex: 0 0 auto;
-            justify-content: flex-start;
-            gap: 8px;
-            min-height: 42px;
-            padding: 8px 12px;
-            white-space: nowrap;
-          }
-
-          .nav-item span:not(.side-icon),
-          .nav-item b {
-            display: inline !important;
-          }
-
-          .main {
-            width: 100%;
-            min-width: 0;
-            min-height: 70vh;
-            height: auto;
-            flex: 1;
-          }
-
-          .topbar {
-            position: relative;
-            display: flex;
-            flex-wrap: wrap;
-            height: auto;
-            min-height: 58px;
-            padding: 10px;
-          }
-
-          .top-brand,
-          .top-brand-text {
-            display: none !important;
-          }
-
-          .global-search-wrap {
-            flex: 1 1 100%;
-            min-width: 0;
-          }
-
-          .online,
-          .pc-time,
-          .top-icon,
-          .top-profile {
-            display: none !important;
-          }
-
-          .content {
-            width: 100%;
-            min-width: 0;
-            padding: 12px;
-            overflow: visible;
-          }
-
-          .hero-brand {
-            display: none !important;
-          }
-
-          .stats,
-          .stats-grid {
-            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-          }
-
-          .bottom-grid,
-          .employee-grid,
-          .coop-grid {
-            grid-template-columns: 1fr !important;
-          }
-
-          #catalogPage {
-            width: 100%;
-            min-width: 0;
-          }
-
-          .catalog-grid {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-            gap: 10px;
-          }
-
-          .catalog-grid > * {
-            min-width: 0;
-          }
-
-          .editor-card {
-            width: calc(100% - 20px);
-            max-width: 100%;
-            max-height: 90dvh;
-            overflow-y: auto;
-          }
-
-          .login-screen {
-            min-height: 100dvh;
-            height: auto;
-            padding: 16px;
-            overflow-y: auto;
-          }
-
-          .login-card {
-            width: 100%;
-            max-width: 460px;
-
-          cat > www/mobile.css <<'EOF'
-          * {
-            -webkit-tap-highlight-color: transparent;
-          }
-
-          html, body {
-            width: 100%;
-            height: 100%;
-            margin: 0;
-            overflow: hidden !important;
           }
 
           .app-shell {
@@ -276,6 +115,13 @@ jobs:
             border-radius: 12px !important;
           }
 
+          .brand-caption,
+          .side-motto,
+          .profile > div:not(.avatar),
+          .profile > span {
+            display: block !important;
+          }
+
           .nav {
             display: flex !important;
             flex-direction: row !important;
@@ -284,6 +130,7 @@ jobs:
             overflow-x: auto;
             overflow-y: hidden;
             padding: 6px 0;
+            scrollbar-width: none;
           }
 
           .nav-item {
@@ -328,6 +175,11 @@ jobs:
             display: none !important;
           }
 
+          .global-search-wrap {
+            flex: 1 1 100%;
+            min-width: 0;
+          }
+
           .online,
           .pc-time,
           .top-icon,
@@ -350,6 +202,7 @@ jobs:
             overflow-x: hidden !important;
             -webkit-overflow-scrolling: touch;
             overscroll-behavior-y: contain;
+            scrollbar-width: thin;
           }
 
           .hero-brand {
@@ -417,8 +270,20 @@ jobs:
               grid-template-columns: 1fr !important;
             }
 
+            .stats,
+            .stats-grid {
+              grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            }
+
             .content {
               padding: 8px 8px 40px !important;
+            }
+
+            input,
+            select,
+            textarea,
+            button {
+              max-width: 100%;
             }
           }
           EOF
@@ -432,236 +297,6 @@ jobs:
             getAppVersion: async () => 'Android'
           };
           EOF
-
-
-          cat > www/mobile-bridge.js <<'EOF'
-
-cat > www/mobile.css <<'EOF'
-* {
-  -webkit-tap-highlight-color: transparent;
-}
-
-html,
-body {
-  width: 100%;
-  height: 100%;
-  min-height: 100%;
-  margin: 0;
-  overflow: hidden !important;
-  overflow-x: hidden !important;
-}
-
-body {
-  overscroll-behavior-y: contain;
-}
-
-.app-shell {
-  display: flex !important;
-  flex-direction: column !important;
-  width: 100% !important;
-  height: 100dvh !important;
-  min-height: 0 !important;
-  overflow: hidden !important;
-}
-
-.sidebar {
-  position: relative;
-  flex: 0 0 auto !important;
-  width: 100% !important;
-  min-width: 0 !important;
-  height: auto !important;
-  padding: 8px;
-}
-
-.brand-block {
-  display: flex;
-  flex-direction: row !important;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  height: auto !important;
-  min-height: 64px;
-}
-
-.brand-logo {
-  width: 54px !important;
-  height: 54px !important;
-  min-width: 54px !important;
-  max-width: 54px !important;
-  object-fit: contain;
-  border-radius: 12px !important;
-}
-
-.brand-caption,
-.side-motto {
-  display: block !important;
-}
-
-.nav {
-  display: flex !important;
-  flex-direction: row !important;
-  gap: 6px;
-  width: 100%;
-  overflow-x: auto;
-  overflow-y: hidden;
-  padding: 6px 0;
-  scrollbar-width: none;
-}
-
-.nav-item {
-  display: flex !important;
-  flex: 0 0 auto !important;
-  justify-content: flex-start !important;
-  align-items: center;
-  gap: 8px;
-  min-height: 42px;
-  padding: 8px 12px;
-  white-space: nowrap;
-}
-
-.nav-item span:not(.side-icon),
-.nav-item b {
-  display: inline !important;
-}
-
-.main {
-  display: flex !important;
-  flex: 1 1 auto !important;
-  flex-direction: column !important;
-  width: 100% !important;
-  height: auto !important;
-  min-height: 0 !important;
-  min-width: 0 !important;
-  overflow: hidden !important;
-}
-
-.topbar {
-  position: relative !important;
-  display: flex;
-  flex-wrap: wrap;
-  flex: 0 0 auto;
-  height: auto !important;
-  min-height: 58px;
-  padding: 10px;
-}
-
-.top-brand,
-.top-brand-text {
-  display: none !important;
-}
-
-.global-search-wrap {
-  flex: 1 1 100%;
-  min-width: 0;
-}
-
-.online,
-.pc-time,
-.top-icon,
-.top-profile,
-.window-btn,
-.window-controls,
-.login-close,
-.divider {
-  display: none !important;
-}
-
-.content {
-  flex: 1 1 auto !important;
-  min-height: 0 !important;
-  height: auto !important;
-  width: 100%;
-  min-width: 0;
-  padding: 12px 12px 40px !important;
-  overflow-y: auto !important;
-  overflow-x: hidden !important;
-  -webkit-overflow-scrolling: touch;
-  overscroll-behavior-y: contain;
-  scrollbar-width: thin;
-}
-
-.hero-brand {
-  display: none !important;
-}
-
-.stats,
-.stats-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  gap: 10px;
-}
-
-.bottom-grid,
-.employee-grid,
-.coop-grid {
-  display: grid;
-  grid-template-columns: 1fr !important;
-  gap: 10px;
-}
-
-#catalogPage {
-  width: 100%;
-  min-width: 0;
-}
-
-.catalog-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  gap: 10px;
-}
-
-.catalog-grid > * {
-  min-width: 0;
-}
-
-.editor-card {
-  width: calc(100% - 20px);
-  max-width: 100%;
-  max-height: 90dvh;
-  overflow-y: auto;
-}
-
-.login-screen {
-  min-height: 100dvh;
-  height: auto;
-  padding: 16px;
-  overflow-y: auto;
-}
-
-.login-card {
-  width: 100%;
-  max-width: 460px;
-}
-
-footer {
-  position: relative;
-  flex-wrap: wrap;
-  height: auto;
-  padding: 12px;
-}
-
-@media (max-width: 600px) {
-  .catalog-grid {
-    grid-template-columns: 1fr !important;
-  }
-
-  .stats,
-  .stats-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  }
-
-  .content {
-    padding: 8px 8px 40px !important;
-  }
-
-  input,
-  select,
-  textarea,
-  button {
-    max-width: 100%;
-  }
-}
-EOF
 
           python3 - <<'PY'
           from pathlib import Path
