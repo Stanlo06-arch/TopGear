@@ -286,6 +286,14 @@ jobs:
               max-width: 100%;
             }
           }
+
+          input,
+            select,
+            textarea,
+            button {
+              max-width: 100%;
+            }
+          }
           EOF
 
           cat > www/mobile-bridge.js <<'EOF'
